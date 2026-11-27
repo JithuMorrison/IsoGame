@@ -1,0 +1,190 @@
+/* Game root container */
+.game-root {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
+/* ── HUD overlay ─────────────────────────────────────── */
+.hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-family: 'Courier New', monospace;
+}
+.hud * { box-sizing: border-box; }
+
+/* Top bar */
+.hud-top {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(10,10,20,0.85);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 24px;
+  padding: 6px 16px;
+  pointer-events: all;
+  backdrop-filter: blur(4px);
+  white-space: nowrap;
+}
+
+.heart-pill {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(0,0,0,0.6);
+  border-radius: 12px;
+  padding: 2px 8px;
+  color: white;
+  font-size: 13px;
+  font-weight: bold;
+}
+.heart-pill .heart { color: #ff4444; font-size: 14px; }
+
+.time-display { color: #e8d5a3; font-size: 13px; letter-spacing: 0.5px; }
+
+.speed-controls { display: flex; gap: 4px; }
+.speed-btn {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: #aaa;
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 11px;
+  cursor: pointer;
+  pointer-events: all;
+  font-family: inherit;
+  transition: all 0.1s;
+}
+.speed-btn:hover { background: rgba(255,255,255,0.2); color: white; }
+.speed-btn.active { background: rgba(255,200,50,0.3); border-color: #ffc832; color: #ffc832; }
+
+.seed-display { color: #666; font-size: 11px; }
+
+/* Left panel */
+.hud-left {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: flex-start;
+  pointer-events: all;
+}
+.left-panel {
+  background: rgba(10,10,20,0.85);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-left: none;
+  border-radius: 0 12px 12px 0;
+  padding: 8px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  backdrop-filter: blur(4px);
+  transition: transform 0.2s;
+}
+.left-panel.collapsed { transform: translateX(-100%); }
+
+.panel-toggle-btn {
+  background: rgba(10,10,20,0.85);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-left: none;
+  border-radius: 0 8px 8px 0;
+  color: #aaa;
+  padding: 8px 4px;
+  cursor: pointer;
+  font-size: 12px;
+  writing-mode: vertical-rl;
+  font-family: inherit;
+}
+
+.panel-icon-btn {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 8px;
+  color: #ccc;
+  padding: 8px;
+  cursor: pointer;
+  font-size: 18px;
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.1s;
+  font-family: inherit;
+}
+.panel-icon-btn:hover { background: rgba(255,255,255,0.1); }
+
+/* Right panel */
+.hud-right {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: flex-start;
+  flex-direction: row-reverse;
+  pointer-events: all;
+}
+.right-panel {
+  background: rgba(10,10,20,0.85);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-right: none;
+  border-radius: 12px 0 0 12px;
+  width: 240px;
+  min-height: 200px;
+  padding: 12px;
+  backdrop-filter: blur(4px);
+  transition: transform 0.2s;
+}
+.right-panel.collapsed { transform: translateX(100%); }
+.right-panel-empty { color: #444; font-size: 12px; text-align: center; padding-top: 20px; }
+
+/* Bottom bar */
+.hud-bottom {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(10,10,20,0.85);
+  border-top: 1px solid rgba(255,255,255,0.1);
+  padding: 8px 16px;
+  color: #aaa;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+}
+.tile-info { color: #e8d5a3; }
+.hint-text { color: #555; }
+
+/* Debug overlay */
+.debug-overlay {
+  position: absolute;
+  top: 60px;
+  left: 8px;
+  background: rgba(0,0,0,0.75);
+  color: #0f0;
+  font-size: 11px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  line-height: 1.6;
+  pointer-events: none;
+  border: 1px solid rgba(0,255,0,0.25);
+  font-family: monospace;
+}
