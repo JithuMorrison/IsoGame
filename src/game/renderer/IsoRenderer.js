@@ -58,7 +58,7 @@ export class IsoRenderer {
   /**
    * Main render entry point. Called once per animation frame.
    *
-   * @param {object} world  { worldMap: WorldMap, clock: Clock }
+   * @param {object} world  { worldMap: WorldMap, clock: Clock, villagers?: VillagerSystem }
    * @param {import('./Camera.js').Camera} camera
    * @param {number} frameTime  ms timestamp (performance.now())
    */
@@ -85,7 +85,8 @@ export class IsoRenderer {
     this.visibleTileCount = (range.maxTx - range.minTx + 1) * (range.maxTy - range.minTy + 1);
 
     // ── 3. Render tiles + collect objects ──────────────────────────────
-    const visibleObjects = [];
+    /** @type {Array<{depth:number, draw:Function}>} */
+    const drawQueue = [];
 
     // Painter's algorithm: iterate ty then tx (top-left to bottom-right)
     for (let ty = range.minTy; ty <= range.maxTy; ty++) {
@@ -99,21 +100,53 @@ export class IsoRenderer {
         // collect objects on this tile
         const objs = world.worldMap.getObjects(tx, ty);
         for (const obj of objs) {
-          visibleObjects.push({ obj, tx, ty, sx, sy });
+          const depth = tx + ty;
+          const _sx = sx, _sy = sy;
+          drawQueue.push({
+            depth,
+            draw() { drawSprite(ctx, _sx, _sy, obj.type, camera.zoom, frameTime, obj.data); }
+          });
         }
       }
     }
 
-    // ── 4. Sort objects by depth (tx + ty) and render ──────────────────
-    // NOTE: since we already iterate in painter's order and push inline,
-    // sorting is technically redundant, but objects with tall sprites
-    // overlapping the tile above benefit from the explicit sort.
-    visibleObjects.sort((a, b) => (a.tx + a.ty) - (b.tx + b.ty));
-    for (const v of visibleObjects) {
-      drawSprite(ctx, v.sx, v.sy, v.obj.type, camera.zoom, frameTime, v.obj.data);
+    // ── 4. Collect visible villagers into draw queue ───────────────────
+    if (world.villagers) {
+      for (const char of world.villagers.getAll()) {
+        const { wx, wy } = world.villagers.getInterpolatedPosition(char);
+        // Cull: only render if near-visible
+        const tileDepth = wx + wy;
+        const { sx, sy } = camera.tileToScreen(wx, wy);
+        const screenX = sx + (TILE_W / 2) * camera.zoom;
+        const screenY = sy + (TILE_H / 2) * camera.zoom;
+
+        // Basic frustum cull
+        if (screenX < -80 * camera.zoom || screenX > cssW + 80 * camera.zoom) continue;
+        if (screenY < -80 * camera.zoom || screenY > cssH + 80 * camera.zoom) continue;
+
+        const _char = char;
+        const _sx = sx, _sy = sy;
+        drawQueue.push({
+          depth: tileDepth + 0.5, // slightly in front of same-depth tiles
+          draw() {
+            drawSprite(ctx, _sx, _sy, 'villager', camera.zoom, frameTime, {
+              ..._char.appearance,
+              facing:     _char.facing,
+              walkPhase:  _char.pathProgress,
+              selected:   _char.selected,
+              name:       _char.name.first,
+              statusIcons: _char.statusIcons ?? [],
+            });
+          }
+        });
+      }
     }
 
-    // ── 5. Hover highlight ─────────────────────────────────────────────
+    // ── 5. Sort draw queue by depth and render ─────────────────────────
+    drawQueue.sort((a, b) => a.depth - b.depth);
+    for (const item of drawQueue) item.draw();
+
+    // ── 6. Hover highlight ─────────────────────────────────────────────
     if (camera.hoveredTile) {
       const { tx, ty } = camera.hoveredTile;
       if (tx >= 0 && ty >= 0 && tx < MAP_W && ty < MAP_H) {
@@ -122,7 +155,7 @@ export class IsoRenderer {
       }
     }
 
-    // ── 6. Night-time darkness overlay (subtle) ─────────────────────────
+    // ── 7. Night-time darkness overlay (subtle) ─────────────────────────
     if (phase === 'night') {
       ctx.fillStyle = 'rgba(10,10,40,0.25)';
       ctx.fillRect(0, 0, cssW, cssH);

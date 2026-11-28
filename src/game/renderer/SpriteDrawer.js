@@ -300,6 +300,182 @@ function drawFence(ctx, sx, sy, zoom) {
   ctx.strokeRect(cx - 10 * scale, cy - 7 * scale, 20 * scale, 3 * scale);
 }
 
+// ── Villager palettes ──────────────────────────────────────────────────────
+
+const SKIN_TONES   = ['#f5c5a3','#e8a87c','#c87941','#8b5e3c','#5c3317'];
+const HAIR_COLORS  = ['#2c1810','#8b4513','#d4a017','#f5d5a0','#c0c0c0','#1a1a2e'];
+const SHIRT_COLORS = ['#4a7c59','#7c4a4a','#4a5c7c','#7c7c4a','#9c6b3a','#6b3a9c','#9c3a3a','#3a9c9c'];
+const PANT_COLORS  = ['#3a3a4a','#5c3a2a','#2a3a5c','#4a4a2a','#2a4a2a'];
+
+// ── Villager drawer ───────────────────────────────────────────────────────
+
+/**
+ * Draw a chunky pixel-art isometric villager.
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {number} sx  screen X (center of character's tile top)
+ * @param {number} sy  screen Y (center of character's tile top)
+ * @param {number} zoom
+ * @param {object} data  villager appearance + state
+ */
+export function drawVillager(ctx, sx, sy, zoom, data = {}) {
+  const {
+    skinTone = 0, hairColor = 0, shirtColor = 0, pantColor = 0,
+    facing = 'south', walkPhase = 0, selected = false,
+    name = '', statusIcons = [],
+  } = data;
+
+  const skin  = SKIN_TONES  [Math.min(skinTone,  SKIN_TONES.length  - 1)];
+  const hair  = HAIR_COLORS [Math.min(hairColor,  HAIR_COLORS.length - 1)];
+  const shirt = SHIRT_COLORS[Math.min(shirtColor, SHIRT_COLORS.length- 1)];
+  const pant  = PANT_COLORS [Math.min(pantColor,  PANT_COLORS.length - 1)];
+
+  const s = zoom; // scale factor
+
+  // Character center at tile top-center
+  const cx = sx + HW * zoom;
+  const cy = sy + HH * zoom;
+
+  // ── Selection diamond ────────────────────────────────────────────────
+  if (selected) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,220,50,0.9)';
+    ctx.lineWidth = Math.max(1, 1.5 * s);
+    ctx.beginPath();
+    ctx.moveTo(cx,            cy - 2 * s);
+    ctx.lineTo(cx + 14 * s,   cy + 5 * s);
+    ctx.lineTo(cx,            cy + 12 * s);
+    ctx.lineTo(cx - 14 * s,   cy + 5 * s);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Leg animation (sway based on walkPhase)
+  const swing = Math.sin(walkPhase * Math.PI * 2) * 2.5 * s;
+
+  // ── Legs ─────────────────────────────────────────────────────────────
+  const legW = 4 * s, legH = 6 * s;
+  ctx.fillStyle = pant;
+
+  // Left leg
+  ctx.fillRect(cx - 7 * s,       cy - 2 * s + swing,  legW, legH);
+  // Right leg
+  ctx.fillRect(cx + 3 * s,       cy - 2 * s - swing,  legW, legH);
+
+  // ── Torso (shirt) ─────────────────────────────────────────────────────
+  const torsoW = 12 * s, torsoH = 10 * s;
+  const torsoX = cx - torsoW / 2;
+  const torsoY = cy - 12 * s;
+  ctx.fillStyle = shirt;
+  _roundRect(ctx, torsoX, torsoY, torsoW, torsoH, 2 * s);
+  ctx.fill();
+
+  // ── Arms ──────────────────────────────────────────────────────────────
+  const armSwing = Math.sin(walkPhase * Math.PI * 2 + Math.PI) * 2 * s;
+  ctx.strokeStyle = shirt;
+  ctx.lineWidth = Math.max(1, 2.5 * s);
+  ctx.lineCap = 'round';
+
+  // Left arm
+  ctx.beginPath();
+  ctx.moveTo(cx - 6 * s, torsoY + 2 * s);
+  ctx.lineTo(cx - 9 * s, torsoY + 8 * s + armSwing);
+  ctx.stroke();
+
+  // Right arm
+  ctx.beginPath();
+  ctx.moveTo(cx + 6 * s, torsoY + 2 * s);
+  ctx.lineTo(cx + 9 * s, torsoY + 8 * s - armSwing);
+  ctx.stroke();
+
+  // ── Head ──────────────────────────────────────────────────────────────
+  const headR = 6 * s;
+  const headX = cx;
+  // Slight head offset by facing direction
+  const facingOffX = facing === 'east' ? 1 * s : facing === 'west' ? -1 * s : 0;
+  const headY = torsoY - headR - 1 * s;
+
+  ctx.fillStyle = skin;
+  ctx.beginPath();
+  ctx.arc(headX + facingOffX, headY, headR, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Eyes (two tiny dots)
+  ctx.fillStyle = '#1a1a1a';
+  const eyeY = headY - 1 * s;
+  if (facing !== 'north') {
+    ctx.beginPath();
+    ctx.arc(headX + facingOffX - 2 * s, eyeY, Math.max(0.8, 1 * s), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(headX + facingOffX + 2 * s, eyeY, Math.max(0.8, 1 * s), 0, Math.PI * 2);
+    ctx.fill();
+    // Tiny mouth
+    ctx.strokeStyle = '#3a1a1a';
+    ctx.lineWidth = Math.max(0.5, 0.7 * s);
+    ctx.beginPath();
+    ctx.arc(headX + facingOffX, headY + 2 * s, 2 * s, 0, Math.PI);
+    ctx.stroke();
+  }
+
+  // ── Hair (arc/blob on top of head) ────────────────────────────────────
+  ctx.fillStyle = hair;
+  ctx.beginPath();
+  ctx.arc(headX + facingOffX, headY - 2 * s, headR * 0.85, Math.PI, Math.PI * 2);
+  ctx.fill();
+
+  // ── Status icons ─────────────────────────────────────────────────────
+  if (zoom > 0.5 && statusIcons.length > 0) {
+    ctx.font = `${Math.round(9 * s)}px serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    const iconY = headY - headR - 4 * s;
+    const iconStr = statusIcons.slice(0, 3).join('');
+    ctx.fillText(iconStr, cx, iconY);
+  }
+
+  // ── Name tag ──────────────────────────────────────────────────────────
+  if (zoom > 0.6 && name) {
+    const tagY = headY - headR - (statusIcons.length > 0 ? 16 * s : 4 * s);
+    const fontSize = Math.round(9 * s);
+    ctx.font = `${fontSize}px 'Courier New', monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+
+    const textW = ctx.measureText(name).width;
+    const padX = 4 * s, padY = 2 * s;
+    const pillX = cx - textW / 2 - padX;
+    const pillY = tagY - fontSize - padY;
+    const pillW = textW + padX * 2;
+    const pillH = fontSize + padY * 2;
+
+    // Pill background
+    ctx.fillStyle = 'rgba(0,0,0,0.65)';
+    _roundRect(ctx, pillX, pillY, pillW, pillH, 3 * s);
+    ctx.fill();
+
+    // Name text
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(name, cx, tagY);
+  }
+}
+
+/** Helper: draw rounded rectangle path. */
+function _roundRect(ctx, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.arcTo(x + w, y,     x + w, y + r,     r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+  ctx.lineTo(x + r, y + h);
+  ctx.arcTo(x,     y + h, x,     y + h - r, r);
+  ctx.lineTo(x,     y + r);
+  ctx.arcTo(x,     y,     x + r, y,         r);
+  ctx.closePath();
+}
+
 // ── Main export ───────────────────────────────────────────────────────────
 
 /**
@@ -332,6 +508,8 @@ export function drawSprite(ctx, sx, sy, objType, zoom, frameTime = 0, data = {})
       return drawGrassTuft(ctx, sx, sy, zoom);
     case 'fence':
       return drawFence(ctx, sx, sy, zoom);
+    case 'villager':
+      return drawVillager(ctx, sx, sy, zoom, data);
     // unknown — draw nothing
     default:
       break;

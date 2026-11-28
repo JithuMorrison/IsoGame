@@ -1,23 +1,30 @@
 import { useState } from 'react';
 
-const ICONS = [
-  { icon: '🏗', label: 'Build' },
-  { icon: '👥', label: 'People' },
-  { icon: '📦', label: 'Resources' },
-  { icon: '🗺', label: 'Map' },
-];
-
 /**
  * LeftPanel — collapsible icon button panel.
+ * @param {{ onTogglePopulation?: Function, showPopulation?: boolean }} props
  */
-export default function LeftPanel() {
+export default function LeftPanel({ onTogglePopulation, showPopulation }) {
   const [collapsed, setCollapsed] = useState(false);
+
+  const ICONS = [
+    { icon: '🏗', label: 'Build', onClick: null },
+    { icon: '👥', label: 'People', onClick: onTogglePopulation ?? null, active: showPopulation },
+    { icon: '📦', label: 'Resources', onClick: null },
+    { icon: '🗺', label: 'Map', onClick: null },
+  ];
 
   return (
     <div className="hud-left">
       <div className={`left-panel${collapsed ? ' collapsed' : ''}`}>
-        {ICONS.map(({ icon, label }) => (
-          <button key={label} className="panel-icon-btn" title={label}>
+        {ICONS.map(({ icon, label, onClick, active }) => (
+          <button
+            key={label}
+            className={`panel-icon-btn${active ? ' active' : ''}`}
+            title={label}
+            onClick={onClick ?? undefined}
+            style={active ? { background: 'rgba(255,200,50,0.25)', borderColor: '#ffc832' } : undefined}
+          >
             {icon}
           </button>
         ))}
