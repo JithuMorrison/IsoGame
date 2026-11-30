@@ -244,6 +244,24 @@ function drawPathBrick(ctx, sx, sy, zoom) {
  */
 export function drawTile(ctx, sx, sy, tileId, zoom, frameTime = 0) {
   switch (tileId) {
+    case 'bridge':
+      drawWater(ctx, sx, sy, zoom, frameTime, false);
+      ctx.save();
+      ctx.translate(sx + HW * zoom, sy + HH * zoom);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = '#9a7045';
+      ctx.strokeStyle = '#5c3a20';
+      ctx.lineWidth = Math.max(0.7, zoom);
+      ctx.fillRect(-18 * zoom, -7 * zoom, 36 * zoom, 14 * zoom);
+      ctx.strokeRect(-18 * zoom, -7 * zoom, 36 * zoom, 14 * zoom);
+      for (let plank = -12; plank <= 12; plank += 6) {
+        ctx.beginPath();
+        ctx.moveTo(plank * zoom, -7 * zoom);
+        ctx.lineTo(plank * zoom, 7 * zoom);
+        ctx.stroke();
+      }
+      ctx.restore();
+      return;
     case 'grass':
       return drawGrass(ctx, sx, sy, zoom, false, frameTime);
     case 'grass_light':

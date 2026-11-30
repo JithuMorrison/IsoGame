@@ -10,6 +10,7 @@ const TILE_COSTS = {
   grass_light: 1.0,
   dirt:        1.0,
   path_brick:  0.7,
+  bridge:      0.9,
   sand:        1.2,
   cliff:       Infinity,
   water:       Infinity,

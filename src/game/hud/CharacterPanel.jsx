@@ -1,9 +1,11 @@
 /**
  * CharacterPanel — detailed villager inspection panel.
  */
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { drawVillager } from '../renderer/SpriteDrawer.js';
 import { ATTRIBUTE_DEFS, SKILL_DEFS, TRAIT_MAP } from '../data/characters.js';
+import JobPanel from './JobPanel.jsx';
+import { getToolName } from '../data/tools.js';
 
 /** Small canvas portrait of the villager (front-facing). */
 function Portrait({ character }) {
@@ -51,11 +53,11 @@ function NeedBar({ label, value, icon }) {
 }
 
 /** Attribute row with abbreviation + bar. */
-function AttrRow({ abbr, value }) {
+function AttrRow({ abbr, value, potential }) {
   return (
     <div className="attr-row">
       <span className="attr-abbr">{abbr}</span>
-      <span className="attr-val">{value}</span>
+      <span className="attr-val">{value}/{potential}</span>
       <div className="attr-bar-bg">
         <div className="attr-bar-fill" style={{ width: `${(value / 20) * 100}%` }} />
       </div>
@@ -78,9 +80,18 @@ function SkillRow({ name, level, potential }) {
 }
 
 /**
- * @param {{ character: object|null, onClose: Function }} props
+ * @param {{ character: object|null, onClose: Function, jobSystem?: object, onAssignJob?: Function, onUnassignJob?: Function }} props
  */
-export default function CharacterPanel({ character, onClose }) {
+export default function CharacterPanel({
+  character, onClose, jobSystem, onAssignJob, onUnassignJob,
+  availableTools = [], onEquipTool, onRepairTool,
+  onTakeControl, onDivineUpgrade, onManualActivity, manualCommands = [],
+  divineSystem, divineEnergy = 0, controlled = false,
+}) {
+  const [selectedSkill, setSelectedSkill] = useState(Object.keys(SKILL_DEFS)[0]);
+  const [selectedCommand, setSelectedCommand] = useState('');
+  const activeCommand = manualCommands.find(command => command.text === selectedCommand) ??
+    manualCommands[0] ?? null;
   if (!character) return null;
 
   const topSkills = Object.entries(character.skills)
@@ -116,7 +127,27 @@ export default function CharacterPanel({ character, onClose }) {
       <div className="section-title">Attributes</div>
       <div className="attr-grid">
         {Object.entries(ATTRIBUTE_DEFS).map(([key, def]) => (
-          <AttrRow key={key} abbr={def.abbr} value={character.attributes[key]} />
+          <div className="divine-upgrade-row" key={key}>
+            <AttrRow
+              abbr={def.abbr}
+              value={character.attributes[key]}
+              potential={character.attributePotential?.[key] ?? 20}
+            />
+            {divineSystem && (
+              <button
+                className="divine-upgrade-btn"
+                title={(() => {
+                  const quote = divineSystem.getUpgradeQuote('attribute', key, character);
+                  return quote.reason || `Upgrade for ${quote.cost} divine energy`;
+                })()}
+                disabled={(() => {
+                  const quote = divineSystem.getUpgradeQuote('attribute', key, character);
+                  return !quote.canUpgrade || divineEnergy < quote.cost;
+                })()}
+                onClick={() => onDivineUpgrade?.(character, 'attribute', key)}
+              >+</button>
+            )}
+          </div>
         ))}
       </div>
 
@@ -130,6 +161,73 @@ export default function CharacterPanel({ character, onClose }) {
           potential={character.potential[key]}
         />
       ))}
+      {divineSystem && (
+        <div className="divine-skill-upgrade">
+          <select
+            aria-label={`Skill to upgrade for ${character.name.first}`}
+            value={selectedSkill}
+            onChange={event => setSelectedSkill(event.target.value)}
+          >
+            {Object.entries(SKILL_DEFS).map(([key, skill]) => (
+              <option key={key} value={key}>{skill.name} · {character.skills[key]?.level ?? 0}</option>
+            ))}
+          </select>
+          {(() => {
+            const quote = divineSystem.getUpgradeQuote('skill', selectedSkill, character);
+            return (
+              <button
+                className="build-rotate-btn"
+                disabled={!quote.canUpgrade || divineEnergy < quote.cost}
+                title={quote.reason || `Upgrade for ${quote.cost} divine energy`}
+                onClick={() => onDivineUpgrade?.(character, 'skill', selectedSkill)}
+              >Upgrade skill · {quote.cost} ✨</button>
+            );
+          })()}
+          {(() => {
+            const quote = divineSystem.getUpgradeQuote('learningRate', 'learningRate', character);
+            return (
+              <button
+                className="build-rotate-btn"
+                disabled={!quote.canUpgrade || divineEnergy < quote.cost}
+                title={quote.reason || `Upgrade for ${quote.cost} divine energy`}
+                onClick={() => onDivineUpgrade?.(character, 'learningRate', 'learningRate')}
+              >Learning speed · {(character.learningRate ?? 1).toFixed(1)}× · {quote.cost} ✨</button>
+            );
+          })()}
+        </div>
+      )}
+
+      <div className="character-mode-actions">
+        {!controlled && (
+          <button className="build-rotate-btn" onClick={() => onTakeControl?.(character)}>
+            Take direct control
+          </button>
+        )}
+        {controlled && (
+          <>
+            <div className="char-panel-sub">WASD / arrows move · click or right-click a tile to walk</div>
+            <label className="equipment-select">
+              Start manual activity
+              <select
+                aria-label={`Manual activity for ${character.name.first}`}
+                value={activeCommand?.text ?? ''}
+                onChange={event => setSelectedCommand(event.target.value)}
+              >
+                {manualCommands.map(command => (
+                  <option key={command.text} value={command.text}>{command.text}</option>
+                ))}
+              </select>
+            </label>
+            <button
+              className="build-rotate-btn"
+              disabled={!activeCommand}
+              onClick={() => {
+                if (activeCommand) onManualActivity?.(character, activeCommand);
+              }}
+            >Start activity</button>
+          </>
+        )}
+      </div>
 
       <div className="section-title">Traits</div>
       <div className="trait-badges">
@@ -138,6 +236,50 @@ export default function CharacterPanel({ character, onClose }) {
         ))}
         {traits.length === 0 && <span className="char-panel-sub">None</span>}
       </div>
+
+      <div className="section-title">Equipment</div>
+      <label className="equipment-select">
+        Main-hand tool
+        <select
+          value={character.equipment?.mainHand?.itemId ?? ''}
+          aria-label={`Main-hand tool for ${character.name.first}`}
+          onChange={event => onEquipTool?.(character, event.target.value)}
+        >
+          <option value="">Unequipped</option>
+          {character.equipment?.mainHand?.itemId &&
+            !availableTools.includes(character.equipment.mainHand.itemId) && (
+              <option value={character.equipment.mainHand.itemId}>
+                {getToolName(character.equipment.mainHand.itemId)}
+              </option>
+            )}
+          {availableTools.map(itemId => (
+            <option key={itemId} value={itemId}>{getToolName(itemId)}</option>
+          ))}
+        </select>
+      </label>
+      {character.equipment?.mainHand && (
+        <>
+          <div className="char-panel-sub">
+            Durability {character.equipment.mainHand.durability}/{character.equipment.mainHand.maxDurability}
+          </div>
+          <button
+            className="build-rotate-btn"
+            disabled={character.equipment.mainHand.durability >= character.equipment.mainHand.maxDurability}
+            onClick={() => onRepairTool?.(character)}
+          >
+            Repair tool (1 {character.equipment.mainHand.itemId.startsWith('iron_') ? 'iron ingot' : 'plank'})
+          </button>
+        </>
+      )}
+
+      {jobSystem && (
+        <JobPanel
+          character={character}
+          jobSystem={jobSystem}
+          onAssign={(jobId) => onAssignJob?.(character, jobId)}
+          onUnassign={() => onUnassignJob?.(character)}
+        />
+      )}
     </div>
   );
 }

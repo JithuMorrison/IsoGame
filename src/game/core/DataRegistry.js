@@ -5,6 +5,8 @@
 import { TILE_DEFS }     from '../data/tiles.js';
 import { RESOURCE_DEFS } from '../data/resources.js';
 import { BUILDING_DEFS } from '../data/buildings.js';
+import { JOB_DEFS }      from '../data/jobs.js';
+import { ACTIVITY_DEFS } from '../data/activities.js';
 
 /**
  * Required fields per registered data type.
@@ -13,12 +15,16 @@ const SCHEMAS = {
   tile:     { fields: ['id', 'walkable', 'buildable', 'color'] },
   resource: { fields: ['id', 'name', 'category', 'weight', 'stackSize'] },
   building: { fields: ['id', 'name', 'category', 'size'] },
+  job:      { fields: ['id', 'name', 'category'] },
+  activity: { fields: ['id', 'name', 'skillId'] },
 };
 
 const DATA_SOURCES = {
   tile:     TILE_DEFS,
   resource: RESOURCE_DEFS,
   building: BUILDING_DEFS,
+  job:      JOB_DEFS,
+  activity: ACTIVITY_DEFS,
 };
 
 class Registry {
@@ -39,7 +45,8 @@ class Registry {
           throw new Error(`[DataRegistry] ${type} definition missing "id": ${JSON.stringify(def)}`);
         }
         for (const field of schema.fields) {
-          if (def[field] === undefined || def[field] === null) {
+          // Field must exist (may be null — only undefined is invalid)
+          if (!(field in def)) {
             throw new Error(`[DataRegistry] ${type} "${def.id}" missing required field "${field}"`);
           }
         }
@@ -53,7 +60,7 @@ class Registry {
   }
 
   /**
-   * @param {'tile'|'resource'|'building'} type
+   * @param {'tile'|'resource'|'building'|'job'|'activity'} type
    * @param {string} id
    * @returns {object} definition
    */
@@ -65,7 +72,7 @@ class Registry {
   }
 
   /**
-   * @param {'tile'|'resource'|'building'} type
+   * @param {'tile'|'resource'|'building'|'job'|'activity'} type
    * @returns {Record<string, object>} id → def
    */
   getAll(type) {

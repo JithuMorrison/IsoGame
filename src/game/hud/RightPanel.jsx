@@ -1,10 +1,8 @@
 import { useState } from 'react';
+import ProphecyPanel from './ProphecyPanel.jsx';
 
-/**
- * RightPanel — empty container for future panels (character, building, etc.)
- */
-export default function RightPanel() {
-  const [collapsed, setCollapsed] = useState(true);
+export default function RightPanel(props) {
+  const [collapsed, setCollapsed] = useState(false);
 
   return (
     <div className="hud-right">
@@ -16,9 +14,7 @@ export default function RightPanel() {
         {collapsed ? '◀' : '▶'}
       </button>
       <div className={`right-panel${collapsed ? ' collapsed' : ''}`}>
-        <div className="right-panel-empty">
-          No panel selected
-        </div>
+        <ProphecyPanel {...props} />
       </div>
     </div>
   );

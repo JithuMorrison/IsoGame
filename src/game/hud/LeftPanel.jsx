@@ -2,16 +2,33 @@ import { useState } from 'react';
 
 /**
  * LeftPanel — collapsible icon button panel.
- * @param {{ onTogglePopulation?: Function, showPopulation?: boolean }} props
+ * @param {{
+ *   onTogglePopulation?: Function,
+ *   showPopulation?: boolean,
+ *   onToggleResources?: Function,
+ *   showResources?: boolean,
+ * }} props
  */
-export default function LeftPanel({ onTogglePopulation, showPopulation }) {
+export default function LeftPanel({
+  onTogglePopulation,
+  showPopulation,
+  onToggleResources,
+  showResources,
+  onToggleEconomy,
+  showEconomy,
+  onToggleBuild,
+  showBuild,
+  onToggleAnimals,
+  showAnimals,
+}) {
   const [collapsed, setCollapsed] = useState(false);
 
   const ICONS = [
-    { icon: '🏗', label: 'Build', onClick: null },
+    { icon: '🏗', label: 'Build', onClick: onToggleBuild ?? null, active: showBuild },
     { icon: '👥', label: 'People', onClick: onTogglePopulation ?? null, active: showPopulation },
-    { icon: '📦', label: 'Resources', onClick: null },
-    { icon: '🗺', label: 'Map', onClick: null },
+    { icon: '📦', label: 'Resources', onClick: onToggleResources ?? null, active: showResources },
+    { icon: '🗺', label: 'World & Economy', onClick: onToggleEconomy ?? null, active: showEconomy },
+    { icon: '🐾', label: 'Animals & Defence', onClick: onToggleAnimals ?? null, active: showAnimals },
   ];
 
   return (

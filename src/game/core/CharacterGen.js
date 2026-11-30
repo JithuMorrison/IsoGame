@@ -128,6 +128,9 @@ export function generateCharacter(rng, usedNames) {
   const gender = genderRoll < 4 ? 'male' : genderRoll < 8 ? 'female' : 'nonbinary';
 
   const attributes = rollAttributes(rng);
+  const attributePotential = Object.fromEntries(
+    Object.entries(attributes).map(([key, value]) => [key, Math.min(20, value + 5)]),
+  );
   const { skills, potential } = rollSkills(rng);
   const traits = rollTraits(rng);
 
@@ -144,6 +147,7 @@ export function generateCharacter(rng, usedNames) {
     age,
     gender,
     attributes,
+    attributePotential,
     skills,
     potential,
     traits,
@@ -161,6 +165,7 @@ export function generateCharacter(rng, usedNames) {
     home: null,
     workplace: null,
     inventory: [],
+    equipment: { mainHand: null },
     efficiency: 1.0,
     statusIcons: [],
   };

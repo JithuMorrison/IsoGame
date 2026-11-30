@@ -10,7 +10,6 @@ const PINE_TYPES  = ['pine_small', 'pine_medium', 'pine_large'];
 const ROCK_TYPES  = ['rock_small', 'rock_large'];
 const WATER_TILES = new Set(['water', 'water_shore']);
 const NO_VEG_TILES = new Set(['water', 'water_shore', 'cliff']);
-
 /**
  * Place vegetation objects on the world map.
  *
@@ -86,6 +85,29 @@ export function generateVegetation(worldMap, seed, campCenter) {
       // --- grass tufts (scattered on grass) ---
       if ((tile === 'grass' || tile === 'grass_light') && rand() < 0.06) {
         worldMap.addObject({ type: 'grass_tuft', x, y, data: { blocksWalk: false } });
+      }
+
+      // --- berry bushes (grass near water, 15% chance) ---
+      if (tile === 'grass' || tile === 'grass_light') {
+        // Check if there's a water_shore tile within 4 tiles (Manhattan distance)
+        let nearWater = false;
+        outer: for (let dy2 = -4; dy2 <= 4; dy2++) {
+          for (let dx2 = -4; dx2 <= 4; dx2++) {
+            if (Math.abs(dx2) + Math.abs(dy2) > 4) continue;
+            const checkTile = worldMap.getTile(x + dx2, y + dy2);
+            if (checkTile === 'water_shore' || checkTile === 'water') {
+              nearWater = true;
+              break outer;
+            }
+          }
+        }
+        if (nearWater && rand() < 0.15) {
+          // Avoid placing on a tile that already has an object
+          const existingObjs = worldMap.getObjects(x, y);
+          if (existingObjs.length === 0) {
+            worldMap.addObject({ type: 'berry_bush', x, y, data: { blocksWalk: false } });
+          }
+        }
       }
     }
   }

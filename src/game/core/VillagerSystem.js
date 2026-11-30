@@ -4,6 +4,7 @@
  * @module core/VillagerSystem
  */
 import { MAP_W, MAP_H } from '../constants.js';
+import { registry } from './DataRegistry.js';
 
 /** Movement speed: tiles per tick (0.1 = 2 tiles/second at 20 TPS) */
 const MOVE_SPEED = 0.1;
@@ -78,12 +79,12 @@ export class VillagerSystem {
    * @param {number} tickCount
    * @param {import('./Clock.js').Clock} clock
    */
-  tick(tickCount, clock) {
+  tick(tickCount, clock, weatherSystem = null) {
     const phase = clock.getPhase();
     const isNight = phase === 'night';
 
     for (const char of this._villagers.values()) {
-      this._advanceMovement(char, isNight);
+      this._advanceMovement(char, isNight, weatherSystem);
       this._decayNeeds(char, isNight);
       this._updateEfficiency(char);
       this._updateStatusIcons(char);
@@ -92,8 +93,9 @@ export class VillagerSystem {
 
   // ── Movement ─────────────────────────────────────────────────────────
 
-  _advanceMovement(char, isNight) {
+  _advanceMovement(char, isNight, weatherSystem) {
     if (char.path.length === 0) {
+      if (char._characterControlled || char._pendingArrival) return;
       // Idle: pick new wander target
       if (!isNight) {
         this._pickWanderTarget(char);
@@ -101,7 +103,11 @@ export class VillagerSystem {
       return;
     }
 
-    char.pathProgress += MOVE_SPEED;
+    const nextTile = char.path.length ? this._worldMap.getTile(char.path[0].x, char.path[0].y) : null;
+    const tileMultiplier = nextTile ? registry.get('tile', nextTile)?.speedMult ?? 1 : 1;
+    const weatherMultiplier = weatherSystem?.getMoveMultiplier?.() ?? 1;
+    const speedMultiplier = tileMultiplier * weatherMultiplier;
+    char.pathProgress += MOVE_SPEED * speedMultiplier;
 
     if (char.pathProgress >= 1.0) {
       // Move to next tile in path
@@ -205,7 +211,10 @@ export class VillagerSystem {
     if (needs.hunger < 30) icons.push('🍖');
     if (needs.energy < 30) icons.push('💤');
     if (needs.health < 50) icons.push('🩹');
+    if (char.injuries?.length) icons.push('⚕');
+    if (char.illnesses?.length) icons.push('🤒');
     if (needs.morale < 30) icons.push('😔');
+    if (char._divineWorkMultiplier > 1) icons.push('✨');
     char.statusIcons = icons;
   }
 

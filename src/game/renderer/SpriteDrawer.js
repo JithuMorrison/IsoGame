@@ -20,7 +20,7 @@ function tileCenter(sx, sy, zoom) {
 
 // ── Tree drawers ──────────────────────────────────────────────────────────
 
-function drawPineTree(ctx, sx, sy, zoom, size = 'medium') {
+function drawPineTree(ctx, sx, sy, zoom, size = 'medium', season = 'Spring') {
   const { cx, cy } = tileCenter(sx, sy, zoom);
   const scale = zoom * (size === 'small' ? 0.65 : size === 'large' ? 1.15 : 0.9);
 
@@ -46,11 +46,17 @@ function drawPineTree(ctx, sx, sy, zoom, size = 'medium') {
   ctx.strokeRect(trunkX, trunkY, trunkW, trunkH);
 
   // Puff layers (bottom → top, slightly narrower each time)
+  const foliage = {
+    Spring: ['#286236', '#398447', '#53a75b', '#80c77d'],
+    Summer: ['#1f4d1f', '#2e6e2e', '#3d8c3d', '#5cb85c'],
+    Autumn: ['#684522', '#93602c', '#ba7d32', '#d2a246'],
+    Winter: ['#24443d', '#31594f', '#55766a', '#8ca99a'],
+  }[season] ?? ['#1f4d1f', '#2e6e2e', '#3d8c3d', '#5cb85c'];
   const puffs = [
-    { yOff: -4,  rx: 14, ry: 8,  fill: '#1f4d1f', stroke: '#0d2a0d' },
-    { yOff: -12, rx: 11, ry: 6,  fill: '#2e6e2e', stroke: '#163816' },
-    { yOff: -19, rx: 8,  ry: 5,  fill: '#3d8c3d', stroke: '#1f4d1f' },
-    { yOff: -25, rx: 5,  ry: 3,  fill: '#5cb85c', stroke: '#2e6e2e' },
+    { yOff: -4,  rx: 14, ry: 8,  fill: foliage[0], stroke: '#0d2a0d' },
+    { yOff: -12, rx: 11, ry: 6,  fill: foliage[1], stroke: '#163816' },
+    { yOff: -19, rx: 8,  ry: 5,  fill: foliage[2], stroke: '#1f4d1f' },
+    { yOff: -25, rx: 5,  ry: 3,  fill: foliage[3], stroke: '#2e6e2e' },
   ];
 
   for (const puff of puffs) {
@@ -123,23 +129,23 @@ function drawRock(ctx, sx, sy, zoom, large = false) {
 
 // ── Campfire drawer ──────────────────────────────────────────────────────
 
-function drawCampfire(ctx, sx, sy, zoom, frameTime = 0) {
+function drawCampfire(ctx, sx, sy, zoom, frameTime = 0, isNight = false) {
   const { cx, cy } = tileCenter(sx, sy, zoom);
   const scale = zoom;
 
   // Glow — radial gradient
   const flicker = Math.sin(frameTime * 0.005) * 0.15;
   const glowR = (20 + flicker * 10) * scale;
-  try {
+  if (isNight) {
     const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, glowR);
-    grad.addColorStop(0,   `rgba(255,160,30,${0.35 + flicker * 0.1})`);
-    grad.addColorStop(0.5, `rgba(255,100,10,0.15)`);
-    grad.addColorStop(1,   'rgba(255,80,0,0)');
+    grad.addColorStop(0, `rgba(255,160,30,${0.35 + flicker * 0.1})`);
+    grad.addColorStop(0.5, 'rgba(255,100,10,0.15)');
+    grad.addColorStop(1, 'rgba(255,80,0,0)');
     ctx.fillStyle = grad;
     ctx.beginPath();
     ctx.ellipse(cx, cy, glowR, glowR * 0.6, 0, 0, Math.PI * 2);
     ctx.fill();
-  } catch {}
+  }
 
   // Log cross (two brown rectangles)
   const logH = 3 * scale, logW = 14 * scale;
@@ -255,9 +261,64 @@ function drawCrate(ctx, sx, sy, zoom) {
   ctx.stroke();
 }
 
+// ── Berry bush drawer ─────────────────────────────────────────────────────
+
+function drawBerryBush(ctx, sx, sy, zoom) {
+  const { cx, cy } = tileCenter(sx, sy, zoom);
+  const scale = zoom * 0.75;
+
+  // Shadow
+  ctx.save();
+  ctx.globalAlpha = 0.18;
+  ctx.fillStyle = '#000';
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + 2 * scale, 11 * scale, 4 * scale, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // Main bush body — rounded green shrub
+  ctx.fillStyle = '#2d6a2d';
+  ctx.beginPath();
+  ctx.ellipse(cx, cy - 5 * scale, 11 * scale, 8 * scale, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Highlight
+  ctx.fillStyle = '#3d8c3d';
+  ctx.beginPath();
+  ctx.ellipse(cx - 3 * scale, cy - 7 * scale, 6 * scale, 4 * scale, -0.3, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Outline
+  ctx.strokeStyle = '#1a4a1a';
+  ctx.lineWidth = Math.max(0.5, scale * 0.6);
+  ctx.beginPath();
+  ctx.ellipse(cx, cy - 5 * scale, 11 * scale, 8 * scale, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Berry dots (red/purple)
+  const berryPositions = [
+    { dx: -4, dy: -5 }, { dx: 2, dy: -7 }, { dx: 6, dy: -4 },
+    { dx: -1, dy: -3 }, { dx: 4, dy: -6 }, { dx: -6, dy: -3 },
+  ];
+  for (const bp of berryPositions) {
+    const bx = cx + bp.dx * scale;
+    const by = cy + bp.dy * scale;
+    // Berry
+    ctx.fillStyle = '#c0392b';
+    ctx.beginPath();
+    ctx.arc(bx, by, Math.max(1, 1.8 * scale), 0, Math.PI * 2);
+    ctx.fill();
+    // Highlight
+    ctx.fillStyle = 'rgba(255,100,100,0.6)';
+    ctx.beginPath();
+    ctx.arc(bx - 0.5 * scale, by - 0.5 * scale, Math.max(0.5, 0.7 * scale), 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
 // ── Grass tuft ───────────────────────────────────────────────────────────
 
-function drawGrassTuft(ctx, sx, sy, zoom) {
+function drawGrassTuft(ctx, sx, sy, zoom, season = 'Spring') {
   const { cx, cy } = tileCenter(sx, sy, zoom);
   const scale = zoom * 0.8;
   const blades = [
@@ -266,7 +327,12 @@ function drawGrassTuft(ctx, sx, sy, zoom) {
     { dx:  4, dy: 0,  angle:  0.4, len: 7 },
     { dx: -2, dy: 1,  angle: -0.2, len: 5 },
   ];
-  ctx.strokeStyle = '#3a7a2a';
+  ctx.strokeStyle = {
+    Spring: '#4b9e3b',
+    Summer: '#3a7a2a',
+    Autumn: '#a16b2b',
+    Winter: '#718c79',
+  }[season] ?? '#3a7a2a';
   ctx.lineWidth = Math.max(0.8, scale * 0.9);
   for (const b of blades) {
     const bx = cx + b.dx * scale;
@@ -321,7 +387,7 @@ export function drawVillager(ctx, sx, sy, zoom, data = {}) {
   const {
     skinTone = 0, hairColor = 0, shirtColor = 0, pantColor = 0,
     facing = 'south', walkPhase = 0, selected = false,
-    name = '', statusIcons = [],
+    name = '', statusIcons = [], activityIcon = null,
   } = data;
 
   const skin  = SKIN_TONES  [Math.min(skinTone,  SKIN_TONES.length  - 1)];
@@ -458,6 +524,29 @@ export function drawVillager(ctx, sx, sy, zoom, data = {}) {
     ctx.fillStyle = '#ffffff';
     ctx.fillText(name, cx, tagY);
   }
+
+  // ── Activity icon (job badge above name tag) ─────────────────────────
+  if (activityIcon && zoom > 0.5) {
+    const nameOffset = (zoom > 0.6 && name) ? (statusIcons.length > 0 ? 16 * s : 4 * s) : 0;
+    const nameSize = Math.round(9 * s);
+    const nameY = headY - headR - nameOffset;
+    const iconSize = Math.max(8, 11 * zoom);
+    ctx.font = `${iconSize}px serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    const iconY = (zoom > 0.6 && name)
+      ? nameY - nameSize - 3 * zoom
+      : headY - headR - (statusIcons.length > 0 ? 16 * s : 4 * s) - 3 * zoom;
+    ctx.fillStyle = 'rgba(0,0,0,0.5)';
+    ctx.beginPath();
+    if (ctx.roundRect) {
+      ctx.roundRect(cx - iconSize * 0.7, iconY - iconSize, iconSize * 1.4, iconSize, 2);
+    } else {
+      ctx.rect(cx - iconSize * 0.7, iconY - iconSize, iconSize * 1.4, iconSize);
+    }
+    ctx.fill();
+    ctx.fillText(activityIcon, cx, iconY);
+  }
 }
 
 /** Helper: draw rounded rectangle path. */
@@ -476,7 +565,134 @@ function _roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
+// ── Designation marker ─────────────────────────────────────────────────
+
+/**
+ * Draw a small designation badge above a resource node.
+ * Tree = 🪓 (axe), Rock = ⛏ (pickaxe), other = ⚑.
+ * Only shown when the node is designated for harvesting.
+ *
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {number} sx  screen x of the tile cell (top-left of bounding box)
+ * @param {number} sy  screen y of the tile cell
+ * @param {number} zoom
+ * @param {string} nodeType  'tree'|'rock'|...
+ */
+export function drawDesignationMarker(ctx, sx, sy, zoom, nodeType) {
+  if (zoom < 0.4) return;
+  const cx = sx + TILE_W / 2 * zoom;
+  const cy = sy - 4 * zoom;
+  const icon = nodeType === 'tree' ? '🪓' : nodeType === 'rock' ? '⛏' : '⚑';
+  const size = Math.max(8, 14 * zoom);
+  ctx.save();
+  ctx.font = `${size}px serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'bottom';
+  // small dark badge behind the icon
+  ctx.fillStyle = 'rgba(0,0,0,0.5)';
+  ctx.beginPath();
+  if (ctx.roundRect) {
+    ctx.roundRect(cx - size * 0.6, cy - size * 1.1, size * 1.2, size * 1.1, 3);
+  } else {
+    ctx.rect(cx - size * 0.6, cy - size * 1.1, size * 1.2, size * 1.1);
+  }
+  ctx.fill();
+  ctx.fillText(icon, cx, cy);
+  ctx.restore();
+}
+
 // ── Main export ───────────────────────────────────────────────────────────
+
+function drawFarmPlot(ctx, sx, sy, zoom, stage = 0) {
+  const { cx, cy } = tileCenter(sx, sy, zoom);
+  ctx.fillStyle = stage > 0 ? '#8a642c' : '#75552a';
+  ctx.strokeStyle = '#4b351a';
+  ctx.lineWidth = Math.max(1, zoom);
+  ctx.beginPath();
+  ctx.ellipse(cx, cy - 2 * zoom, 12 * zoom, 6 * zoom, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  if (stage > 0) {
+    const height = 2 + stage * 2;
+    ctx.fillStyle = stage >= 4 ? '#d6b52b' : '#75a83a';
+    for (let i = -2; i <= 2; i++) {
+      ctx.fillRect(cx + i * 4 * zoom - zoom, cy - height * zoom, 2 * zoom, height * zoom);
+    }
+  }
+}
+
+function drawGranary(ctx, sx, sy, zoom) {
+  const { cx, cy } = tileCenter(sx, sy, zoom);
+  ctx.fillStyle = '#b98a45';
+  ctx.strokeStyle = '#5e3d20';
+  ctx.lineWidth = Math.max(1, zoom);
+  ctx.fillRect(cx - 14 * zoom, cy - 20 * zoom, 28 * zoom, 18 * zoom);
+  ctx.strokeRect(cx - 14 * zoom, cy - 20 * zoom, 28 * zoom, 18 * zoom);
+  ctx.fillStyle = '#d3ae67';
+  ctx.beginPath();
+  ctx.moveTo(cx - 18 * zoom, cy - 20 * zoom);
+  ctx.lineTo(cx, cy - 31 * zoom);
+  ctx.lineTo(cx + 18 * zoom, cy - 20 * zoom);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+}
+
+function drawWildlife(ctx, sx, sy, zoom, type) {
+  const { cx, cy } = tileCenter(sx, sy, zoom);
+  const colors = {
+    deer: '#9a6b43', rabbit: '#d6d0c0', boar: '#55483f',
+    chicken: '#e7c56a', cow: '#6f6154', sheep: '#ddd6c2', goat: '#b7a178', wolf: '#686d76',
+  };
+  ctx.fillStyle = colors[type] ?? '#8a6b50';
+  ctx.beginPath();
+  ctx.ellipse(cx, cy - 5 * zoom, 9 * zoom, 4 * zoom, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#3b332b';
+  ctx.stroke();
+  ctx.fillRect(cx + 6 * zoom, cy - 10 * zoom, 4 * zoom, 7 * zoom);
+}
+
+function drawConstructionSite(ctx, sx, sy, zoom, stage = 0) {
+  const { cx, cy } = tileCenter(sx, sy, zoom);
+  ctx.fillStyle = 'rgba(190,145,70,0.35)';
+  ctx.strokeStyle = '#d4a84e';
+  ctx.lineWidth = Math.max(1, zoom);
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - 5 * zoom);
+  ctx.lineTo(cx + 18 * zoom, cy + 2 * zoom);
+  ctx.lineTo(cx, cy + 9 * zoom);
+  ctx.lineTo(cx - 18 * zoom, cy + 2 * zoom);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  if (stage > 0) {
+    ctx.fillStyle = '#9b6b38';
+    ctx.fillRect(cx - 7 * zoom, cy - stage * 3 * zoom, 14 * zoom, stage * 3 * zoom);
+  }
+}
+
+function drawHouse(ctx, sx, sy, zoom, isNight = false) {
+  const { cx, cy } = tileCenter(sx, sy, zoom);
+  ctx.fillStyle = '#9b683c';
+  ctx.strokeStyle = '#4d3020';
+  ctx.lineWidth = Math.max(1, zoom);
+  ctx.fillRect(cx - 13 * zoom, cy - 19 * zoom, 26 * zoom, 18 * zoom);
+  ctx.strokeRect(cx - 13 * zoom, cy - 19 * zoom, 26 * zoom, 18 * zoom);
+  ctx.fillStyle = '#b9824b';
+  ctx.beginPath();
+  ctx.moveTo(cx - 17 * zoom, cy - 19 * zoom);
+  ctx.lineTo(cx, cy - 31 * zoom);
+  ctx.lineTo(cx + 17 * zoom, cy - 19 * zoom);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = isNight ? '#ffd06a' : '#557083';
+  ctx.fillRect(cx - 10 * zoom, cy - 15 * zoom, 4 * zoom, 4 * zoom);
+  ctx.fillRect(cx + 6 * zoom, cy - 15 * zoom, 4 * zoom, 4 * zoom);
+  ctx.fillStyle = '#412b1e';
+  ctx.fillRect(cx - 3 * zoom, cy - 10 * zoom, 6 * zoom, 9 * zoom);
+}
 
 /**
  * Draw an object on the canvas.
@@ -491,23 +707,75 @@ function _roundRect(ctx, x, y, w, h, r) {
 export function drawSprite(ctx, sx, sy, objType, zoom, frameTime = 0, data = {}) {
   switch (objType) {
     case 'pine_small':
-      return drawPineTree(ctx, sx, sy, zoom, 'small');
+      return drawPineTree(ctx, sx, sy, zoom, 'small', data.season);
     case 'pine_medium':
-      return drawPineTree(ctx, sx, sy, zoom, 'medium');
+      return drawPineTree(ctx, sx, sy, zoom, 'medium', data.season);
     case 'pine_large':
-      return drawPineTree(ctx, sx, sy, zoom, 'large');
+      return drawPineTree(ctx, sx, sy, zoom, 'large', data.season);
     case 'rock_small':
       return drawRock(ctx, sx, sy, zoom, false);
     case 'rock_large':
       return drawRock(ctx, sx, sy, zoom, true);
     case 'campfire':
-      return drawCampfire(ctx, sx, sy, zoom, frameTime);
+      return drawCampfire(ctx, sx, sy, zoom, frameTime, data.isNight);
     case 'storage_crate':
       return drawCrate(ctx, sx, sy, zoom);
     case 'grass_tuft':
-      return drawGrassTuft(ctx, sx, sy, zoom);
+      return drawGrassTuft(ctx, sx, sy, zoom, data.season);
+    case 'berry_bush':
+      return drawBerryBush(ctx, sx, sy, zoom);
     case 'fence':
       return drawFence(ctx, sx, sy, zoom);
+    case 'animal_trap':
+      return drawFence(ctx, sx, sy, zoom);
+    case 'farm_plot':
+      return drawFarmPlot(ctx, sx, sy, zoom, data.stage ?? 0);
+    case 'granary':
+      return drawGranary(ctx, sx, sy, zoom);
+    case 'wild_deer':
+      return drawWildlife(ctx, sx, sy, zoom, 'deer');
+    case 'wild_rabbit':
+      return drawWildlife(ctx, sx, sy, zoom, 'rabbit');
+    case 'wild_boar':
+      return drawWildlife(ctx, sx, sy, zoom, 'boar');
+    case 'wild_chicken':
+      return drawWildlife(ctx, sx, sy, zoom, 'chicken');
+    case 'wild_cow':
+      return drawWildlife(ctx, sx, sy, zoom, 'cow');
+    case 'wild_sheep':
+      return drawWildlife(ctx, sx, sy, zoom, 'sheep');
+    case 'wild_goat':
+      return drawWildlife(ctx, sx, sy, zoom, 'goat');
+    case 'wild_wolf':
+      return drawWildlife(ctx, sx, sy, zoom, 'wolf');
+    case 'construction_site':
+      return drawConstructionSite(ctx, sx, sy, zoom, data.stage ?? 0);
+    case 'house':
+    case 'builder_hut':
+    case 'stockpile':
+    case 'woodyard':
+    case 'improved_granary':
+    case 'stone_granary':
+    case 'advanced_granary':
+    case 'sawmill':
+    case 'carpenter_workshop':
+    case 'brickworks':
+    case 'brick_drying_rack':
+    case 'stonecutter':
+    case 'charcoal_kiln':
+    case 'smeltery':
+    case 'blacksmith_forge':
+    case 'windmill':
+    case 'bakery':
+    case 'kitchen':
+    case 'chicken_coop':
+    case 'animal_pen':
+    case 'barracks':
+    case 'training_ground':
+    case 'guard_post':
+    case 'watchtower':
+    case 'clinic':
+      return drawHouse(ctx, sx, sy, zoom, data.isNight);
     case 'villager':
       return drawVillager(ctx, sx, sy, zoom, data);
     // unknown — draw nothing
