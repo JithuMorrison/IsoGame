@@ -1,0 +1,111 @@
+metadata:
+  generated: "2026-11-30"
+  source_tasks: "specs/living_world_implementation_plan.md"
+  last_updated: "2026-11-30"
+
+summary:
+  total_tasks: 3
+  completed_tasks: 3
+  in_progress_tasks: 0
+  pending_tasks: 0
+  completion_percentage: 100.0
+
+tasks:
+  - task_id: "8.1"
+    description: "Implement day/night lighting and per-job work/rest schedules"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "isogame/src/game/core/ScheduleSystem.js"
+          change_type: "created"
+        - file: "isogame/src/game/core/TaskEngine.js"
+          change_type: "modified"
+        - file: "isogame/src/game/GameRoot.jsx"
+          change_type: "modified"
+        - file: "isogame/src/game/renderer/IsoRenderer.js"
+          change_type: "modified"
+        - file: "isogame/src/game/renderer/SpriteDrawer.js"
+          change_type: "modified"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 19
+        failed: 0
+        skipped: 0
+        failures: []
+    upstream_trace:
+      plan_item: "8.1"
+      requirements: ["GDD-17.1"]
+
+  - task_id: "8.2"
+    description: "Implement seeded weather, visual rain and work/movement/crop effects"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "isogame/src/game/core/WeatherSystem.js"
+          change_type: "created"
+        - file: "isogame/src/game/core/FarmingSystem.js"
+          change_type: "modified"
+        - file: "isogame/src/game/core/TaskEngine.js"
+          change_type: "modified"
+        - file: "isogame/src/game/core/VillagerSystem.js"
+          change_type: "modified"
+        - file: "isogame/src/game/renderer/IsoRenderer.js"
+          change_type: "modified"
+        - file: "isogame/src/game/hud/TopBar.jsx"
+          change_type: "modified"
+        - file: "isogame/src/App.css"
+          change_type: "modified"
+        - file: "isogame/src/game/GameRoot.jsx"
+          change_type: "modified"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 19
+        failed: 0
+        skipped: 0
+        failures: []
+    upstream_trace:
+      plan_item: "8.2"
+      requirements: ["GDD-17.2"]
+
+  - task_id: "8.3"
+    description: "Implement seasonal tint, vegetation variants and crop-season hooks"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "isogame/src/game/core/FarmingSystem.js"
+          change_type: "modified"
+        - file: "isogame/src/game/renderer/IsoRenderer.js"
+          change_type: "modified"
+        - file: "isogame/src/game/renderer/SpriteDrawer.js"
+          change_type: "modified"
+        - file: "isogame/test/phase8.test.js"
+          change_type: "created"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 19
+        failed: 0
+        skipped: 0
+        failures: []
+    upstream_trace:
+      plan_item: "8.3"
+      requirements: ["GDD-17.3"]
+
+pending_tasks: []
+untracked_changes: []
+traceability_chain:
+  - chain_id: "TRACE-PHASE-8"
+    chain: "Phase 8.1-8.3 -> ScheduleSystem/WeatherSystem/FarmingSystem/renderer -> phase8.test.js"
+    status: "complete"
+
+validation:
+  passed: true
+  errors: []
+  warnings:
+    - "Browser automation was unavailable because the Chromium executable is not installed; localhost HTTP probe returned 200."
+  blocking_issues: []

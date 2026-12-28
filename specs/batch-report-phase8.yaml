@@ -1,0 +1,71 @@
+batch_id: "PHASE-8"
+completed_tasks: ["8.1", "8.2", "8.3"]
+blocked_tasks: []
+files_changed:
+  "8.1":
+    - file: "isogame/src/game/core/ScheduleSystem.js"
+      change_type: "created"
+      description: "Per-job shifts, overnight guard schedule hook and off-shift checks"
+    - file: "isogame/src/game/core/TaskEngine.js"
+      change_type: "modified"
+      description: "Return-home, rest and work-resume schedule behavior"
+    - file: "isogame/src/game/GameRoot.jsx"
+      change_type: "modified"
+      description: "Register schedule system and update villagers on shift boundaries"
+  "8.2":
+    - file: "isogame/src/game/core/WeatherSystem.js"
+      change_type: "created"
+      description: "Seeded, season-weighted weather transitions and effects"
+    - file: "isogame/src/game/renderer/IsoRenderer.js"
+      change_type: "modified"
+      description: "Cloud, fog and rain/storm particle overlays"
+    - file: "isogame/src/game/core/FarmingSystem.js"
+      change_type: "modified"
+      description: "Rain moisture and growth response for crops"
+    - file: "isogame/src/game/core/VillagerSystem.js"
+      change_type: "modified"
+      description: "Weather movement-speed effects"
+    - file: "isogame/src/game/hud/TopBar.jsx"
+      change_type: "modified"
+      description: "Show current weather in the HUD"
+    - file: "isogame/src/App.css"
+      change_type: "modified"
+      description: "Style the weather indicator"
+  "8.3":
+    - file: "isogame/src/game/renderer/IsoRenderer.js"
+      change_type: "modified"
+      description: "Seasonal color tint"
+    - file: "isogame/src/game/renderer/SpriteDrawer.js"
+      change_type: "modified"
+      description: "Seasonal foliage and grass colors, night-lit windows and campfire glow"
+    - file: "isogame/src/game/core/FarmingSystem.js"
+      change_type: "modified"
+      description: "Crop-season flags exposed without enforcing later crop rules"
+    - file: "isogame/test/phase8.test.js"
+      change_type: "created"
+      description: "Focused schedule, weather, crop, work and movement tests"
+traceability:
+  - requirement: "GDD-17.1"
+    plan_item: "8.1"
+    task: "8.1"
+    status: "completed"
+  - requirement: "GDD-17.2"
+    plan_item: "8.2"
+    task: "8.2"
+    status: "completed"
+  - requirement: "GDD-17.3"
+    plan_item: "8.3"
+    task: "8.3"
+    status: "completed"
+protocol_violation: false
+errors: []
+warnings:
+  - "Lint completed with warnings only."
+  - "Browser automation was unavailable because Chromium is not installed; localhost HTTP probe returned 200."
+test_results:
+  "Phase 8":
+    command: "npm test"
+    passed: 19
+    failed: 0
+    skipped: 0
+    failures: []

@@ -1,0 +1,64 @@
+batch_id: "PHASE-7"
+completed_tasks: ["7.1", "7.2", "7.3", "7.4", "7.6"]
+pending_tasks: ["7.5"]
+blocked_tasks: []
+files_changed:
+  "7.1":
+    - file: "isogame/src/game/core/ConstructionSystem.js"
+      change_type: "created"
+      description: "Build options, placement validation, rotations and construction projects"
+    - file: "isogame/src/game/hud/BuildPanel.jsx"
+      change_type: "created"
+      description: "Build selection, placement feedback and project controls"
+  "7.2":
+    - file: "isogame/src/game/core/TaskEngine.js"
+      change_type: "modified"
+      description: "Builder job work, project progression and completion"
+  "7.3":
+    - file: "isogame/src/game/core/ConstructionSystem.js"
+      change_type: "modified"
+      description: "Housing assignment, homelessness alerts and home-rest behavior"
+  "7.4":
+    - file: "isogame/src/game/core/Pathfinder.js"
+      change_type: "modified"
+      description: "Path preference for roads and bridge traversal"
+  "7.5":
+    - file: "isogame/src/game/hud/BuildPanel.jsx"
+      change_type: "modified"
+      description: "Worker slots, workplace priority, targets and active/paused/disabled controls; buffer configuration deferred"
+  "7.6":
+    - file: "isogame/src/game/core/ConstructionSystem.js"
+      change_type: "modified"
+      description: "Granary upgrade costs and storage capacity tiers"
+traceability:
+  - requirement: "GDD-13.1/GDD-13.2"
+    plan_item: "7.1"
+    task: "7.1"
+    status: "completed"
+  - requirement: "GDD-13.3"
+    plan_item: "7.2"
+    task: "7.2"
+    status: "completed"
+  - requirement: "GDD-14"
+    plan_item: "7.3"
+    task: "7.3"
+    status: "completed"
+  - requirement: "GDD-13.4"
+    plan_item: "7.4"
+    task: "7.4"
+    status: "completed"
+  - requirement: "GDD-6.1/GDD-11.2"
+    plan_item: "7.5"
+    task: "7.5"
+    status: "pending"
+protocol_violation: false
+errors: []
+warnings:
+  - "Task 7.5 buffer configuration is deferred to Phase 9 by user direction."
+test_results:
+  "Phase 7":
+    command: "npm test"
+    passed: 19
+    failed: 0
+    skipped: 0
+    failures: []

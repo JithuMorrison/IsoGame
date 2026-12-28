@@ -8,6 +8,20 @@ import { TILE_W, TILE_H } from '../constants.js';
 const HW = TILE_W / 2; // 32
 const HH = TILE_H / 2; // 16
 
+export const ART_PALETTE = {
+  grass: '#5cb85c',
+  grassLight: '#78c868',
+  dirt: '#c49a68',
+  brick: '#c49070',
+  wood: '#8b5e2a',
+  woodLight: '#b9824b',
+  stone: '#8a8a80',
+  pine: ['#1f4d1f', '#2e6e2e', '#3d8c3d', '#65b85a'],
+  roof: '#a84f32',
+  roofLight: '#d0784f',
+  roofDark: '#693723',
+};
+
 // ── Helpers ───────────────────────────────────────────────────────────────
 
 /**
@@ -605,18 +619,54 @@ export function drawDesignationMarker(ctx, sx, sy, zoom, nodeType) {
 
 function drawFarmPlot(ctx, sx, sy, zoom, stage = 0) {
   const { cx, cy } = tileCenter(sx, sy, zoom);
-  ctx.fillStyle = stage > 0 ? '#8a642c' : '#75552a';
+  ctx.fillStyle = stage > 0 ? '#80602f' : '#70502a';
   ctx.strokeStyle = '#4b351a';
   ctx.lineWidth = Math.max(1, zoom);
+  ctx.save();
   ctx.beginPath();
-  ctx.ellipse(cx, cy - 2 * zoom, 12 * zoom, 6 * zoom, 0, 0, Math.PI * 2);
+  ctx.moveTo(cx, cy - 7 * zoom);
+  ctx.lineTo(cx + 15 * zoom, cy);
+  ctx.lineTo(cx, cy + 7 * zoom);
+  ctx.lineTo(cx - 15 * zoom, cy);
+  ctx.closePath();
   ctx.fill();
   ctx.stroke();
+  ctx.restore();
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - 6 * zoom);
+  ctx.lineTo(cx + 14 * zoom, cy);
+  ctx.lineTo(cx, cy + 6 * zoom);
+  ctx.lineTo(cx - 14 * zoom, cy);
+  ctx.closePath();
+  ctx.clip();
+  ctx.strokeStyle = 'rgba(58,38,18,0.55)';
+  ctx.lineWidth = Math.max(0.5, zoom * 0.8);
+  for (let row = -2; row <= 2; row++) {
+    ctx.beginPath();
+    ctx.moveTo(cx - 14 * zoom, cy + row * 2.2 * zoom);
+    ctx.lineTo(cx + 14 * zoom, cy + row * 2.2 * zoom);
+    ctx.stroke();
+  }
+  ctx.restore();
   if (stage > 0) {
-    const height = 2 + stage * 2;
-    ctx.fillStyle = stage >= 4 ? '#d6b52b' : '#75a83a';
-    for (let i = -2; i <= 2; i++) {
-      ctx.fillRect(cx + i * 4 * zoom - zoom, cy - height * zoom, 2 * zoom, height * zoom);
+    const cropColor = stage >= 4 ? '#e4c23a' : '#78ad3e';
+    ctx.fillStyle = cropColor;
+    ctx.strokeStyle = stage >= 4 ? '#9e8625' : '#4f7e2d';
+    ctx.lineWidth = Math.max(0.5, zoom * 0.7);
+    for (let row = -2; row <= 2; row++) {
+      for (let col = -2; col <= 2; col++) {
+        const px = cx + col * 5 * zoom;
+        const py = cy + row * 2.2 * zoom - stage * 0.8 * zoom;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px - 1.5 * zoom, py - (4 + stage) * zoom);
+        ctx.moveTo(px, py);
+        ctx.lineTo(px + 1.5 * zoom, py - (4 + stage) * zoom);
+        ctx.moveTo(px, py);
+        ctx.lineTo(px, py - (5 + stage) * zoom);
+        ctx.stroke();
+      }
     }
   }
 }
@@ -694,6 +744,95 @@ function drawHouse(ctx, sx, sy, zoom, isNight = false) {
   ctx.fillRect(cx - 3 * zoom, cy - 10 * zoom, 6 * zoom, 9 * zoom);
 }
 
+function drawWindmill(ctx, sx, sy, zoom, frameTime = 0) {
+  const { cx, cy } = tileCenter(sx, sy, zoom);
+  const s = zoom;
+
+  ctx.save();
+  ctx.globalAlpha = 0.22;
+  ctx.fillStyle = '#000';
+  ctx.beginPath();
+  ctx.ellipse(cx + 2 * s, cy + 3 * s, 17 * s, 6 * s, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.fillStyle = '#8a6848';
+  ctx.strokeStyle = '#3f2c20';
+  ctx.lineWidth = Math.max(1, s);
+  ctx.beginPath();
+  ctx.moveTo(cx - 10 * s, cy - 4 * s);
+  ctx.lineTo(cx - 7 * s, cy - 34 * s);
+  ctx.lineTo(cx + 7 * s, cy - 34 * s);
+  ctx.lineTo(cx + 10 * s, cy - 4 * s);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = ART_PALETTE.roof;
+  ctx.beginPath();
+  ctx.moveTo(cx - 13 * s, cy - 33 * s);
+  ctx.lineTo(cx, cy - 43 * s);
+  ctx.lineTo(cx + 13 * s, cy - 33 * s);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#a8703f';
+  ctx.fillRect(cx - 4 * s, cy - 13 * s, 8 * s, 9 * s);
+  ctx.strokeRect(cx - 4 * s, cy - 13 * s, 8 * s, 9 * s);
+
+  const hubX = cx + 6 * s;
+  const hubY = cy - 34 * s;
+  ctx.save();
+  ctx.translate(hubX, hubY);
+  ctx.rotate(frameTime * 0.00018);
+  ctx.strokeStyle = '#5a3a24';
+  ctx.fillStyle = '#d0c1a2';
+  ctx.lineWidth = Math.max(1, s);
+  for (let i = 0; i < 4; i++) {
+    ctx.rotate(Math.PI / 2);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(3 * s, -3 * s);
+    ctx.lineTo(11 * s, -8 * s);
+    ctx.lineTo(12 * s, -2 * s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.restore();
+  ctx.fillStyle = '#4a3324';
+  ctx.beginPath();
+  ctx.arc(hubX, hubY, 2.5 * s, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawDock(ctx, sx, sy, zoom) {
+  const { cx, cy } = tileCenter(sx, sy, zoom);
+  const s = zoom;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(-Math.PI / 4);
+  ctx.fillStyle = '#9a7045';
+  ctx.strokeStyle = '#4f351f';
+  ctx.lineWidth = Math.max(0.8, s);
+  ctx.fillRect(-18 * s, -7 * s, 36 * s, 14 * s);
+  ctx.strokeRect(-18 * s, -7 * s, 36 * s, 14 * s);
+  ctx.beginPath();
+  ctx.strokeStyle = '#654326';
+  for (let x = -12; x <= 12; x += 6) {
+    ctx.moveTo(x * s, -7 * s);
+    ctx.lineTo(x * s, 7 * s);
+  }
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.fillStyle = '#6a4828';
+  for (const px of [-15, 15]) {
+    ctx.fillRect(cx + px * s - 1.5 * s, cy - 10 * s, 3 * s, 12 * s);
+  }
+}
+
 /**
  * Draw an object on the canvas.
  * @param {CanvasRenderingContext2D} ctx
@@ -765,7 +904,6 @@ export function drawSprite(ctx, sx, sy, objType, zoom, frameTime = 0, data = {})
     case 'charcoal_kiln':
     case 'smeltery':
     case 'blacksmith_forge':
-    case 'windmill':
     case 'bakery':
     case 'kitchen':
     case 'chicken_coop':
@@ -776,6 +914,10 @@ export function drawSprite(ctx, sx, sy, objType, zoom, frameTime = 0, data = {})
     case 'watchtower':
     case 'clinic':
       return drawHouse(ctx, sx, sy, zoom, data.isNight);
+    case 'windmill':
+      return drawWindmill(ctx, sx, sy, zoom, frameTime);
+    case 'dock':
+      return drawDock(ctx, sx, sy, zoom);
     case 'villager':
       return drawVillager(ctx, sx, sy, zoom, data);
     // unknown — draw nothing

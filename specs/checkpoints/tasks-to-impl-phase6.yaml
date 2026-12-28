@@ -1,0 +1,113 @@
+metadata:
+  generated: "2026-11-28"
+  source_tasks: "specs/living_world_implementation_plan.md"
+  last_updated: "2026-11-28"
+
+summary:
+  total_tasks: 5
+  completed_tasks: 5
+  in_progress_tasks: 0
+  pending_tasks: 0
+  completion_percentage: 100.0
+
+tasks:
+  - task_id: "6.1"
+    description: "Implement farming plots, growth, harvesting and farmer job"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "isogame/src/game/core/FarmingSystem.js"
+          change_type: "created"
+        - file: "isogame/src/game/core/TaskEngine.js"
+          change_type: "modified"
+        - file: "isogame/src/game/renderer/SpriteDrawer.js"
+          change_type: "modified"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 8
+        failed: 0
+        skipped: 0
+        failures: []
+    upstream_trace:
+      plan_item: "6.1"
+      requirements: ["GDD-6.2", "GDD-9.2"]
+
+  - task_id: "6.2"
+    description: "Implement granary storage, unprompted eating and empty-food alerts"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "isogame/src/game/core/FoodSystem.js"
+          change_type: "created"
+        - file: "isogame/src/game/GameRoot.jsx"
+          change_type: "modified"
+        - file: "isogame/src/game/renderer/SpriteDrawer.js"
+          change_type: "modified"
+    verification:
+      build_passed: true
+    upstream_trace:
+      plan_item: "6.2"
+      requirements: ["GDD-8", "UI-3.3"]
+
+  - task_id: "6.3"
+    description: "Implement shoreline fishing spots and fisherman delivery"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "isogame/src/game/GameRoot.jsx"
+          change_type: "modified"
+        - file: "isogame/src/game/core/TaskEngine.js"
+          change_type: "modified"
+    verification:
+      build_passed: true
+    upstream_trace:
+      plan_item: "6.3"
+
+  - task_id: "6.4"
+    description: "Implement roaming wildlife and hunter drops"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "isogame/src/game/core/WildlifeSystem.js"
+          change_type: "created"
+        - file: "isogame/src/game/core/TaskEngine.js"
+          change_type: "modified"
+        - file: "isogame/src/game/renderer/SpriteDrawer.js"
+          change_type: "modified"
+    verification:
+      build_passed: true
+    upstream_trace:
+      plan_item: "6.4"
+      requirements: ["GDD-10.1"]
+
+  - task_id: "6.5"
+    description: "Implement miner ore deposits and rare-find alerts"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "isogame/src/game/GameRoot.jsx"
+          change_type: "modified"
+        - file: "isogame/src/game/core/TaskEngine.js"
+          change_type: "modified"
+        - file: "isogame/src/game/data/resources.js"
+          change_type: "modified"
+    verification:
+      build_passed: true
+    upstream_trace:
+      plan_item: "6.5"
+      requirements: ["GDD-9.3", "GDD-6.2"]
+
+pending_tasks: []
+untracked_changes: []
+traceability_chain:
+  - chain_id: "TRACE-PHASE-6"
+    chain: "Phase 6.1-6.5 -> FarmingSystem/FoodSystem/WildlifeSystem/TaskEngine -> phase6.test.js"
+    status: "complete"
+
+validation:
+  passed: true
+  errors: []
+  warnings: []
+  blocking_issues: []

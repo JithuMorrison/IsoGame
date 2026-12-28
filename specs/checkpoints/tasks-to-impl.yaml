@@ -1,0 +1,189 @@
+metadata:
+  generated: "2026-11-28"
+  source_tasks: "specs/living_world_implementation_plan.md"
+  last_updated: "2026-11-28"
+
+summary:
+  total_tasks: 7
+  completed_tasks: 7
+  in_progress_tasks: 0
+  pending_tasks: 0
+  completion_percentage: 100.0
+
+tasks:
+  - task_id: "5.1"
+    description: "Complete the shared activity definitions and data registry path"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "isogame/src/game/data/activities.js"
+          changes:
+            - line_start: 12
+              line_end: 154
+              change_type: "modified"
+              description: "Added chop, mine, gather, haul, fish, hunt and craft activity definitions"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 5
+        failed: 0
+        skipped: 0
+        failures: []
+    upstream_trace:
+      plan_item: "5.1"
+      requirements: ["GDD-25.2"]
+      full_trace: "GDD-25.2 -> Phase 5.1 -> 5.1"
+
+  - task_id: "5.2"
+    description: "Fix task-state travel arrival and interrupted/blocked task recovery"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "isogame/src/game/core/TaskEngine.js"
+          changes:
+            - line_start: 1
+              line_end: 370
+              change_type: "modified"
+              description: "Fixed travel completion, hunger/rest interruption, and blocked delivery retry"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 5
+        failed: 0
+        skipped: 0
+        failures: []
+    upstream_trace:
+      plan_item: "5.2"
+      requirements: ["GDD-6.4", "GDD-25.3"]
+      full_trace: "GDD-6.4/GDD-25.3 -> Phase 5.2 -> 5.2"
+
+  - task_id: "5.3"
+    description: "Complete job assignment, priority, pause and eligibility behavior"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "isogame/src/game/core/JobSystem.js"
+          changes:
+            - line_start: 12
+              line_end: 124
+              change_type: "modified"
+              description: "Added priority and pause state serialization"
+        - file: "isogame/src/game/hud/JobPanel.jsx"
+          changes:
+            - line_start: 1
+              line_end: 110
+              change_type: "modified"
+              description: "Added current-job priority and pause/resume controls"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 5
+        failed: 0
+        skipped: 0
+        failures: []
+    upstream_trace:
+      plan_item: "5.3"
+      requirements: ["GDD-6.1", "GDD-6.2", "GDD-6.3", "GDD-6.4", "GDD-6.5"]
+
+  - task_id: "5.4"
+    description: "Verify skill XP progression and potential caps"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "isogame/src/game/core/ActivitySystem.js"
+          changes:
+            - line_start: 52
+              line_end: 74
+              change_type: "modified"
+              description: "Kept XP award behavior capped by potential"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 5
+        failed: 0
+        skipped: 0
+        failures: []
+    upstream_trace:
+      plan_item: "5.4"
+      requirements: ["GDD-4.3", "GDD-4.4", "GDD-4.6"]
+
+  - task_id: "5.5"
+    description: "Complete woodcutter vertical slice"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "isogame/src/game/core/TaskEngine.js"
+          changes:
+            - line_start: 70
+              line_end: 220
+              change_type: "modified"
+              description: "Kept designated trees working through travel, harvest and delivery"
+        - file: "isogame/src/game/core/ResourceNodeSystem.js"
+          changes:
+            - line_start: 110
+              line_end: 145
+              change_type: "modified"
+            - line_start: 105
+              line_end: 125
+              change_type: "modified"
+              description: "Preserved designation while depleted nodes regenerate"
+    verification:
+      build_passed: true
+    upstream_trace:
+      plan_item: "5.5"
+
+  - task_id: "5.6"
+    description: "Complete hauling and logistics"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "isogame/src/game/core/TaskEngine.js"
+          changes:
+            - line_start: 130
+              line_end: 210
+              change_type: "modified"
+              description: "Uses strength capacity and item-category-specific storage"
+    verification:
+      build_passed: true
+    upstream_trace:
+      plan_item: "5.6"
+      requirements: ["GDD-25.6"]
+
+  - task_id: "5.7"
+    description: "Complete gatherer resource variants"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "isogame/src/game/core/TaskEngine.js"
+          changes:
+            - line_start: 98
+              line_end: 130
+              change_type: "modified"
+              description: "Added designated node dispatch for berries, herbs, clay, fibre and stone"
+        - file: "isogame/src/game/data/resources.js"
+          changes:
+            - line_start: 1
+              line_end: 12
+              change_type: "modified"
+              description: "Added gatherable resource definitions"
+    verification:
+      build_passed: true
+    upstream_trace:
+      plan_item: "5.7"
+
+pending_tasks: []
+untracked_changes: []
+traceability_chain:
+  - chain_id: "TRACE-PHASE-5"
+    chain: "Phase 5.1-5.7 -> TaskEngine/ActivitySystem/JobSystem -> phase5.test.js"
+    status: "complete"
+
+validation:
+  passed: true
+  errors: []
+  warnings: []
+  blocking_issues: []

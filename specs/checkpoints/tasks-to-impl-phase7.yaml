@@ -1,0 +1,165 @@
+metadata:
+  generated: "2026-11-30"
+  source_tasks: "specs/living_world_implementation_plan.md"
+  last_updated: "2026-11-30"
+
+summary:
+  total_tasks: 6
+  completed_tasks: 5
+  in_progress_tasks: 0
+  pending_tasks: 1
+  completion_percentage: 83.3
+
+tasks:
+  - task_id: "7.1"
+    description: "Implement build menu, placement preview and rotated blueprints"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "isogame/src/game/core/ConstructionSystem.js"
+          change_type: "created"
+        - file: "isogame/src/game/hud/BuildPanel.jsx"
+          change_type: "created"
+        - file: "isogame/src/game/GameRoot.jsx"
+          change_type: "modified"
+        - file: "isogame/src/game/renderer/IsoRenderer.js"
+          change_type: "modified"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 19
+        failed: 0
+        skipped: 0
+        failures: []
+    upstream_trace:
+      plan_item: "7.1"
+      requirements: ["GDD-13.1", "GDD-13.2"]
+
+  - task_id: "7.2"
+    description: "Implement reserved-material construction projects and builder work"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "isogame/src/game/core/ConstructionSystem.js"
+          change_type: "modified"
+        - file: "isogame/src/game/core/TaskEngine.js"
+          change_type: "modified"
+        - file: "isogame/src/game/data/buildings.js"
+          change_type: "modified"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 19
+        failed: 0
+        skipped: 0
+        failures: []
+    upstream_trace:
+      plan_item: "7.2"
+      requirements: ["GDD-13.3"]
+
+  - task_id: "7.3"
+    description: "Implement housing capacity, home assignment and home resting"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "isogame/src/game/core/ConstructionSystem.js"
+          change_type: "modified"
+        - file: "isogame/src/game/core/TaskEngine.js"
+          change_type: "modified"
+        - file: "isogame/src/game/renderer/SpriteDrawer.js"
+          change_type: "modified"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 19
+        failed: 0
+        skipped: 0
+        failures: []
+    upstream_trace:
+      plan_item: "7.3"
+      requirements: ["GDD-14"]
+
+  - task_id: "7.4"
+    description: "Implement paths, bridges and movement speed preferences"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "isogame/src/game/core/ConstructionSystem.js"
+          change_type: "modified"
+        - file: "isogame/src/game/core/Pathfinder.js"
+          change_type: "modified"
+        - file: "isogame/src/game/core/VillagerSystem.js"
+          change_type: "modified"
+        - file: "isogame/src/game/data/tiles.js"
+          change_type: "modified"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 19
+        failed: 0
+        skipped: 0
+        failures: []
+    upstream_trace:
+      plan_item: "7.4"
+      requirements: ["GDD-13.4"]
+
+  - task_id: "7.5"
+    description: "Complete workplace controls including input/output buffer configuration"
+    status: "pending"
+    implementation:
+      files_changed:
+        - file: "isogame/src/game/core/ConstructionSystem.js"
+          change_type: "modified"
+        - file: "isogame/src/game/hud/BuildPanel.jsx"
+          change_type: "modified"
+        - file: "isogame/src/game/GameRoot.jsx"
+          change_type: "modified"
+      implemented_scope:
+        - "Worker assignment and removal"
+        - "Workplace priority, production target and active/paused/disabled state"
+      deferred_scope:
+        - "Input/output buffer configuration and production-blocker explanations; deferred until Phase 9 production chains exist."
+    upstream_trace:
+      plan_item: "7.5"
+      requirements: ["GDD-6.1", "GDD-11.2"]
+
+  - task_id: "7.6"
+    description: "Implement upgradeable granary tiers and capacity changes"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "isogame/src/game/core/ConstructionSystem.js"
+          change_type: "modified"
+        - file: "isogame/src/game/data/buildings.js"
+          change_type: "modified"
+        - file: "isogame/src/game/hud/BuildPanel.jsx"
+          change_type: "modified"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 19
+        failed: 0
+        skipped: 0
+        failures: []
+    upstream_trace:
+      plan_item: "7.6"
+      requirements: ["GDD-8.2"]
+
+pending_tasks: ["7.5"]
+untracked_changes: []
+traceability_chain:
+  - chain_id: "TRACE-PHASE-7"
+    chain: "Phase 7.1-7.6 -> ConstructionSystem/BuildPanel/TaskEngine -> phase7.test.js"
+    status: "partial"
+
+validation:
+  passed: true
+  errors: []
+  warnings:
+    - "Task 7.5 is intentionally pending buffer configuration until Phase 9."
+  blocking_issues: []

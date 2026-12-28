@@ -1,0 +1,267 @@
+metadata:
+  generated: "2026-11-30"
+  source_tasks: "specs/living_world_implementation_plan.md"
+  last_updated: "2026-11-30"
+
+summary:
+  total_tasks: 10
+  completed_tasks: 10
+  in_progress_tasks: 0
+  pending_tasks: 0
+  completion_percentage: 100.0
+  note: "Includes deferred Phase 7.5 buffer configuration completed alongside Phase 9."
+
+tasks:
+  - task_id: "7.5"
+    description: "Complete workplace input/output buffer configuration and production status controls"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "isogame/src/game/core/ProductionSystem.js"
+          change_type: "created"
+        - file: "isogame/src/game/hud/BuildPanel.jsx"
+          change_type: "modified"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 27
+        failed: 0
+        skipped: 0
+        failures: []
+    upstream_trace:
+      plan_item: "7.5"
+      requirements: ["GDD-6.1", "GDD-11.2"]
+
+  - task_id: "9.1"
+    description: "Implement shared recipe, workstation, worker, skill, tool and input validation"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "isogame/src/game/data/recipes.js"
+          change_type: "created"
+        - file: "isogame/src/game/core/ProductionSystem.js"
+          change_type: "created"
+        - file: "isogame/test/phase9.test.js"
+          change_type: "created"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 27
+        failed: 0
+        skipped: 0
+        failures: []
+    upstream_trace:
+      plan_item: "9.1"
+      requirements: ["GDD-25.4", "GDD-12.1"]
+
+  - task_id: "9.2"
+    description: "Implement log-to-plank and timber production, then consume planks in construction"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "isogame/src/game/data/buildings.js"
+          change_type: "modified"
+        - file: "isogame/src/game/data/jobs.js"
+          change_type: "modified"
+        - file: "isogame/src/game/data/resources.js"
+          change_type: "modified"
+        - file: "isogame/src/game/core/ConstructionSystem.js"
+          change_type: "modified"
+        - file: "isogame/test/phase9.test.js"
+          change_type: "modified"
+        - file: "isogame/src/game/core/ProductionSystem.js"
+          change_type: "created"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 27
+        failed: 0
+        skipped: 0
+        failures: []
+    upstream_trace:
+      plan_item: "9.2"
+      requirements: ["plan:9.2"]
+
+  - task_id: "9.3"
+    description: "Implement clay and water brick shaping with weather-sensitive sun drying"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "isogame/src/game/core/ProductionSystem.js"
+          change_type: "created"
+        - file: "isogame/src/game/GameRoot.jsx"
+          change_type: "modified"
+        - file: "isogame/test/phase9.test.js"
+          change_type: "modified"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 27
+        failed: 0
+        skipped: 0
+        failures: []
+    upstream_trace:
+      plan_item: "9.3"
+      requirements: ["GDD-11.3"]
+
+  - task_id: "9.4"
+    description: "Implement stonecutting and charcoal production"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "isogame/src/game/data/recipes.js"
+          change_type: "created"
+        - file: "isogame/src/game/data/buildings.js"
+          change_type: "modified"
+        - file: "isogame/src/game/data/jobs.js"
+          change_type: "modified"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 27
+        failed: 0
+        skipped: 0
+        failures: []
+    upstream_trace:
+      plan_item: "9.4"
+      requirements: ["plan:9.4"]
+
+  - task_id: "9.5"
+    description: "Implement ore and fuel smelting into ingots with automatic storage routing"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "isogame/src/game/data/recipes.js"
+          change_type: "created"
+        - file: "isogame/src/game/core/ProductionSystem.js"
+          change_type: "created"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 27
+        failed: 0
+        skipped: 0
+        failures: []
+    upstream_trace:
+      plan_item: "9.5"
+      requirements: ["GDD-11.4"]
+
+  - task_id: "9.6"
+    description: "Implement blacksmith crafting with quality influenced by materials, skill, attributes, workstation and equipped tools"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "isogame/src/game/data/recipes.js"
+          change_type: "created"
+        - file: "isogame/src/game/data/tools.js"
+          change_type: "created"
+        - file: "isogame/src/game/core/ProductionSystem.js"
+          change_type: "created"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 27
+        failed: 0
+        skipped: 0
+        failures: []
+    upstream_trace:
+      plan_item: "9.6"
+      requirements: ["GDD-12"]
+
+  - task_id: "9.7"
+    description: "Implement tool equipping, quality effects, durability, break blockers and repair"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "isogame/src/game/data/tools.js"
+          change_type: "created"
+        - file: "isogame/src/game/core/ActivitySystem.js"
+          change_type: "modified"
+        - file: "isogame/src/game/core/TaskEngine.js"
+          change_type: "modified"
+        - file: "isogame/src/game/GameRoot.jsx"
+          change_type: "modified"
+        - file: "isogame/src/game/hud/CharacterPanel.jsx"
+          change_type: "modified"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 27
+        failed: 0
+        skipped: 0
+        failures: []
+    upstream_trace:
+      plan_item: "9.7"
+      requirements: ["GDD-12.5"]
+
+  - task_id: "9.8"
+    description: "Implement wheat-to-flour, bread baking and prepared meals"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "isogame/src/game/data/recipes.js"
+          change_type: "created"
+        - file: "isogame/src/game/core/FoodSystem.js"
+          change_type: "modified"
+        - file: "isogame/src/game/data/buildings.js"
+          change_type: "modified"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 27
+        failed: 0
+        skipped: 0
+        failures: []
+    upstream_trace:
+      plan_item: "9.8"
+      requirements: ["plan:9.8"]
+
+  - task_id: "9.9"
+    description: "Implement a production chain overview with live buffer states and exact bottleneck reasons"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "isogame/src/game/core/ProductionSystem.js"
+          change_type: "modified"
+        - file: "isogame/src/game/hud/BuildPanel.jsx"
+          change_type: "modified"
+        - file: "isogame/test/phase9.test.js"
+          change_type: "modified"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 27
+        failed: 0
+        skipped: 0
+        failures: []
+    upstream_trace:
+      plan_item: "9.9"
+      requirements: ["GDD-11.4", "GDD-26.20"]
+
+pending_tasks: []
+untracked_changes: []
+traceability_chain:
+  - chain_id: "TRACE-PHASE-9"
+    chain: "Phase 9.1-9.9 -> recipe data and ProductionSystem -> workplace UI and phase9.test.js"
+    status: "complete"
+  - chain_id: "TRACE-PHASE-7.5"
+    chain: "Phase 7.5 -> production buffer controls and status UI -> phase9.test.js"
+    status: "complete"
+
+validation:
+  passed: true
+  errors: []
+  warnings:
+    - "npm run lint completed with existing warnings."
+    - "Browser automation was unavailable because Chromium is not installed."
+  blocking_issues: []

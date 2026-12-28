@@ -1,0 +1,69 @@
+batch_id: "PHASE-5"
+completed_tasks: ["5.1", "5.2", "5.3", "5.4", "5.5", "5.6", "5.7"]
+blocked_tasks: []
+files_changed:
+  "5.1":
+    - file: "isogame/src/game/data/activities.js"
+      change_type: "modified"
+      description: "Completed shared activity definitions"
+  "5.2":
+    - file: "isogame/src/game/core/TaskEngine.js"
+      change_type: "modified"
+      description: "Fixed travel completion and task interruptions/retries"
+  "5.3":
+    - file: "isogame/src/game/core/JobSystem.js"
+      change_type: "modified"
+      description: "Added priority and serialized pause state"
+    - file: "isogame/src/game/hud/JobPanel.jsx"
+      change_type: "modified"
+      description: "Added priority and pause/resume controls"
+  "5.4":
+    - file: "isogame/src/game/core/ActivitySystem.js"
+      change_type: "modified"
+      description: "Verified skill XP potential-capped progression"
+  "5.5":
+    - file: "isogame/src/game/core/ResourceNodeSystem.js"
+      change_type: "modified"
+      description: "Preserved woodcutting designations through depletion"
+  "5.6":
+    - file: "isogame/src/game/core/TaskEngine.js"
+      change_type: "modified"
+      description: "Corrected category-aware hauling destination selection"
+  "5.7":
+    - file: "isogame/src/game/data/resources.js"
+      change_type: "modified"
+      description: "Added herb, clay, fibre, ore and meat resource definitions"
+upstream_artifacts_consumed:
+  "5.1":
+    - artifact: "specs/living_world_implementation_plan.md"
+      used_for: "Phase 5 acceptance criteria"
+    - artifact: "specs/agent_handoff.md"
+      used_for: "Architecture and continuation conventions"
+traceability:
+  - requirement: "GDD-25.2"
+    plan_item: "5.1"
+    task: "5.1"
+    files: ["isogame/src/game/data/activities.js"]
+    status: "completed"
+  - requirement: "GDD-6.4/GDD-25.3"
+    plan_item: "5.2"
+    task: "5.2"
+    files: ["isogame/src/game/core/TaskEngine.js"]
+    status: "completed"
+  - requirement: "GDD-6.1-GDD-6.5"
+    plan_item: "5.3"
+    task: "5.3"
+    files: ["isogame/src/game/core/JobSystem.js", "isogame/src/game/hud/JobPanel.jsx"]
+    status: "completed"
+protocol_violation: false
+errors: []
+warnings:
+  - severity: MEDIUM
+    message: "Lint reports existing unused-variable and React refs warnings; build is still clean."
+test_results:
+  "Phase 5":
+    command: "npm test"
+    passed: 5
+    failed: 0
+    skipped: 0
+    failures: []

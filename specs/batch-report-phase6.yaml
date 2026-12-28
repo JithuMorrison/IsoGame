@@ -1,0 +1,47 @@
+batch_id: "PHASE-6"
+completed_tasks: ["6.1", "6.2", "6.3", "6.4", "6.5"]
+blocked_tasks: []
+files_changed:
+  "6.1":
+    - file: "isogame/src/game/core/FarmingSystem.js"
+      change_type: "created"
+      description: "Plant, grow and harvest wheat plots"
+  "6.2":
+    - file: "isogame/src/game/core/FoodSystem.js"
+      change_type: "created"
+      description: "Unprompted villager eating and empty-food alerts"
+  "6.3":
+    - file: "isogame/src/game/GameRoot.jsx"
+      change_type: "modified"
+      description: "Registered shoreline fishing spots"
+  "6.4":
+    - file: "isogame/src/game/core/WildlifeSystem.js"
+      change_type: "created"
+      description: "Roaming wildlife and hunted drops"
+  "6.5":
+    - file: "isogame/src/game/core/TaskEngine.js"
+      change_type: "modified"
+      description: "Ore extraction and rare coal finds"
+traceability:
+  - requirement: "GDD-6.2/GDD-9.2"
+    plan_item: "6.1"
+    task: "6.1"
+    status: "completed"
+  - requirement: "GDD-8/UI-3.3"
+    plan_item: "6.2"
+    task: "6.2"
+    status: "completed"
+  - requirement: "GDD-10.1"
+    plan_item: "6.4"
+    task: "6.4"
+    status: "completed"
+protocol_violation: false
+errors: []
+warnings: []
+test_results:
+  "Phase 6":
+    command: "npm test"
+    passed: 8
+    failed: 0
+    skipped: 0
+    failures: []

@@ -42,6 +42,8 @@ import { ProphecySystem } from './core/ProphecySystem.js';
 import { CharacterModeSystem } from './core/CharacterModeSystem.js';
 import { DivineSystem } from './core/DivineSystem.js';
 import { DIVINE_RULES } from './data/divinePowers.js';
+import { SpatialHash } from './core/SpatialHash.js';
+import { SimulationLODManager } from './core/SimulationLODManager.js';
 
 import { Camera }            from './renderer/Camera.js';
 import { IsoRenderer }       from './renderer/IsoRenderer.js';
@@ -125,6 +127,9 @@ export default function GameRoot() {
     prophecySystem: null,
     characterMode: null,
     divineSystem: null,
+    spatialHash: null,
+    simulationLOD: null,
+    lodStats: { 1: 0, 2: 0, 3: 0 },
     seed:      parseSeed(),
     startPos:  null,
     frameTime: 0,
@@ -168,6 +173,7 @@ export default function GameRoot() {
     hoveredTile: null, hoveredTileInfo: null,
     visibleTiles: 0,
     cameraX: 0, cameraY: 0, cameraZoom: 1,
+    lodStats: { 1: 0, 2: 0, 3: 0 },
     // villager state
     selectedEntity: null,
     inspectTarget: null,
@@ -717,6 +723,8 @@ export default function GameRoot() {
     g.villagers = new VillagerSystem(g.worldMap, g.pathfinder, g.clock);
     g.villagers.setCampCenter(startPos.startX, startPos.startY);
     startVillagers.forEach(v => g.villagers.addVillager(v));
+    g.spatialHash = new SpatialHash(8);
+    g.simulationLOD = new SimulationLODManager();
     g.economySystem = new EconomySystem();
     startVillagers.forEach(v => g.economySystem.ensureVillagerAccount(v));
     console.log('[GameRoot] spawned', startVillagers.length, 'villagers');
@@ -1029,6 +1037,19 @@ export default function GameRoot() {
     g.loop = new GameLoop({
       onTick(tick) {
         g.clock.advance(1);
+        if (g.villagers && g.spatialHash && g.simulationLOD) {
+          const entries = g.villagers.getAll().map(villager => ({
+            id: villager.id,
+            x: villager.position?.x ?? g.startPos.startX,
+            y: villager.position?.y ?? g.startPos.startY,
+            value: villager,
+          }));
+          g.spatialHash.rebuild(entries);
+          g.lodStats = g.simulationLOD.update(entries, g.startPos, tick);
+          for (const entry of entries) {
+            entry.value.simulationLOD = entry.level;
+          }
+        }
         g.economySystem?.tick(tick, g.villagers?.getAll() ?? [], g.clock);
         g.settlementSystem?.tick(tick, g.clock);
         g.weatherSystem?.tick(tick, g.clock.season);
@@ -1205,6 +1226,7 @@ export default function GameRoot() {
         cameraX:  camera.x,
         cameraY:  camera.y,
         cameraZoom: camera.zoom,
+        lodStats: g.lodStats,
         villagerCount: allV.length,
         alerts: g.notifications?.getRecent(5) ?? [],
         selectedEntity: selectedChar ? { type: 'villager', id: selectedChar.id } : null,
